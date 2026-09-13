@@ -1,0 +1,174 @@
+.tools-info {
+  position: relative;
+  display: inline-block;
+}
+
+.tools-count {
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  user-select: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.tools-count:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+/* Popup container - shows on hover or when locked by click */
+.tools-popup {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  min-width: 200px;
+  max-width: 300px;
+  animation: fadeIn 0.15s ease;
+}
+
+.tools-popup.above {
+  bottom: calc(100% + 8px);
+}
+
+.tools-popup.below {
+  top: calc(100% + 8px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Glassmorphism popup styling */
+.tools-list {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px var(--shadow-color);
+}
+
+/* Scrollbars match the light surfaces. */
+.tools-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tools-list::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+}
+
+.tools-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.tools-list::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Individual tool item */
+.tool-item {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.tool-item:hover {
+  background: var(--bg-hover);
+}
+
+.tool-name {
+  font-weight: 500;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Description tooltip - appears OUTSIDE the tool names pane */
+.tool-description-tooltip {
+  position: fixed;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-width: 300px;
+  max-width: 500px;
+  max-height: 400px;
+  overflow-y: auto;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px var(--shadow-color);
+  z-index: 1002;
+  animation: slideIn 0.15s ease;
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* Custom scrollbar for description tooltip */
+.tool-description-tooltip::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tool-description-tooltip::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+}
+
+.tool-description-tooltip::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.tool-description-tooltip::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Popup arrow */
+.tools-popup.above::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--glass-border);
+}
+
+.tools-popup.below::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: var(--glass-border);
+}

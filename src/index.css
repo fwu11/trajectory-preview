@@ -1,0 +1,71 @@
+:root {
+  --bg-primary: #f6f8fc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #eef2f6;
+  --bg-hover: #f1f5f9;
+  --text-primary: #172033;
+  --text-secondary: #526077;
+  --accent-color: #4f46e5;
+  --accent-hover: #4338ca;
+  --on-accent: #ffffff;
+  --border-color: #dce3ed;
+  --error-color: #b91c1c;
+  --success-color: #166534;
+  --warning-color: #a16207;
+  --code-bg: #f8fafc;
+  --glass-bg: rgba(255, 255, 255, 0.96);
+  --glass-border: #e2e8f0;
+  --glass-blur: 12px;
+  --shadow-color: rgba(15, 23, 42, 0.08);
+  --sidebar-width: 320px;
+
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-color);
+}
+
+button, input, select { font: inherit; }
+button:disabled { cursor: default; opacity: 0.45; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+a { color: var(--accent-hover); }

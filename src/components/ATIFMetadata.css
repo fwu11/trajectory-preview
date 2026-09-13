@@ -1,0 +1,87 @@
+.atif-metadata {
+    margin-top: 1rem;
+}
+
+.atif-run-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.atif-detail {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.atif-detail dt,
+.atif-token-stat dt {
+    color: var(--text-secondary);
+}
+
+.atif-detail dt {
+    flex-shrink: 0;
+}
+
+.atif-detail dd {
+    margin: 0;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.atif-token-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin: 1rem auto 0;
+    text-align: left;
+}
+
+.atif-token-stat {
+    min-width: 0;
+    padding: 0.8rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.65rem;
+}
+
+.atif-token-stat dt {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+}
+
+.atif-token-stat dd {
+    margin: 0.3rem 0 0;
+    color: var(--text-primary);
+    font-size: 1.4rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.trajectory-wrapper--panel .atif-run-details {
+    justify-content: flex-start;
+}
+
+@media (max-width: 480px) {
+    .atif-token-stats {
+        gap: 0.4rem;
+        margin-inline: 1rem;
+    }
+
+    .atif-token-stat {
+        padding: 0.65rem 0.5rem;
+    }
+
+    .atif-token-stat dd {
+        font-size: 1.1rem;
+    }
+}

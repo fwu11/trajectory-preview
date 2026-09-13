@@ -1,0 +1,135 @@
+.app {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  outline: none;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.primary-pane {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  transition: width 0.24s ease;
+}
+
+.drag-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.12);
+  border: 3px dashed var(--accent-color);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 500;
+  pointer-events: none;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.app--comparison-open .primary-pane {
+  width: calc(100% - min(var(--comparison-panel-width, 600px), calc(100vw - 280px)));
+}
+
+.app--is-resizing .primary-pane {
+  transition: none;
+}
+
+.fab-stack {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fab {
+  position: static;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+.fab:hover {
+  background: var(--accent-color);
+  color: var(--on-accent);
+  border-color: var(--accent-color);
+  transform: scale(1.06);
+}
+
+.fab--accent {
+  background: var(--accent-color);
+  color: var(--on-accent);
+  border-color: var(--accent-color);
+}
+
+.fab--accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+@media (max-width: 1100px) {
+  .app--comparison-open .primary-pane {
+    width: calc(100% - min(var(--comparison-panel-width, 600px), calc(100vw - 280px)));
+  }
+}
+
+@media (max-width: 768px) {
+  .app--comparison-open .primary-pane {
+    width: 58vw;
+  }
+
+  .fab-stack {
+    right: 1rem;
+    bottom: 1rem;
+  }
+
+  .drag-overlay {
+    font-size: 1rem;
+  }
+}
+
+.app--sidebar-open .app-shell {
+  margin-left: var(--sidebar-width);
+}
+.app--with-source .trajectory-scroll { padding-top: 5.5rem; }
+.trajectory-status {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.trajectory-status h2 { color: var(--text-primary); font-size: 1.25rem; }
+.trajectory-status button, .source-return {
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--bg-secondary);
+  color: var(--accent-color);
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .app--sidebar-open .app-shell { margin-left: 0; }
+}

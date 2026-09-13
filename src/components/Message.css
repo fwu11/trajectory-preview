@@ -1,0 +1,163 @@
+.message-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    backdrop-filter: blur(var(--glass-blur));
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.message-container:hover {
+    border-color: var(--border-color);
+}
+
+.message-container.system {
+    border-style: dashed;
+    opacity: 0.8;
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--bg-tertiary);
+    cursor: pointer;
+}
+
+.message-header--atif {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.message-header-details {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.message-header-details .expand-icon {
+    display: flex;
+}
+
+.message-content-types {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.message-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.3rem;
+    border-radius: 0.35rem;
+    background: var(--bg-tertiary);
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.message-kind--text {
+    color: #0369a1;
+}
+
+.message-kind--reasoning {
+    color: var(--warning-color);
+}
+
+.message-kind--tools {
+    color: var(--accent-color);
+}
+
+.role-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.message-index {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.6;
+    margin-left: 0.25rem;
+}
+
+.message-container.user .role-badge {
+    color: #0369a1;
+}
+
+.message-container.assistant .role-badge {
+    color: #6d28d9;
+}
+
+.message-container.system .role-badge {
+    color: #a16207;
+}
+
+.message-content {
+    padding: 1.5rem;
+}
+
+.markdown-body {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+
+.markdown-body p {
+    margin-bottom: 1rem;
+}
+
+.markdown-body pre {
+    border-radius: 0.5rem;
+    margin: 1rem 0;
+    padding: 0 !important;
+    /* Override SyntaxHighlighter default */
+    background: var(--code-bg) !important;
+}
+
+.reasoning-block {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 0, 0.05);
+    border-left: 3px solid #a16207;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.reasoning-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #a16207;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.reasoning-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.observation-block {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background: var(--code-bg);
+}
+.markdown-body { overflow-wrap: anywhere; }
+.markdown-body code { font-size: 0.9em; }
+.markdown-body :not(pre) > code {
+    background: var(--bg-tertiary);
+    border-radius: 0.25rem;
+    padding: 0.1em 0.3em;
+}
