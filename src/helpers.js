@@ -24,7 +24,7 @@ export function normalizeATIF(data) {
         }
         const role = step.source === 'agent' ? 'assistant'
             : step.source === 'system' ? 'system' : 'user';
-        const message = { role, content: atifText(step.message) };
+        const message = { role, content: atifText(step.message), _atifStepIndex: stepIndex };
         if (step.reasoning_content) message.reasoning_content = step.reasoning_content;
 
         // Call IDs are scoped to a step in ATIF, but the viewer indexes them globally.

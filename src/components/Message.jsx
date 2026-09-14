@@ -8,51 +8,59 @@ import ToolCall from './ToolCall';
 import OutputBlock from './OutputBlock';
 import './Message.css';
 
-const Message = ({ message, showContentIndicators = false }) => {
-    const isSystem = message.role === 'system';
-    const [isExpanded, setIsExpanded] = useState(!isSystem);
+const Message = ({ message, showContentIndicators = false, duration = null }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
 
     const Icon = message.role === 'user' ? User : (message.role === 'assistant' ? Bot : Settings);
     const hasText = typeof message.content === 'string' && message.content.trim().length > 0;
     const hasReasoning = typeof message.reasoning_content === 'string' && message.reasoning_content.trim().length > 0;
     const toolCount = message.tool_calls?.length || 0;
+    const previewSource = hasText ? message.content : hasReasoning ? message.reasoning_content : '';
+    const compactPreview = previewSource.replace(/\s+/g, ' ').trim();
+    const preview = compactPreview.length > 240 ? compactPreview.slice(0, 240).trimEnd() + '…' : compactPreview;
 
     return (
         <div className={clsx("message-container", message.role)}>
-            <div className={clsx("message-header", { 'message-header--atif': showContentIndicators })} onClick={() => setIsExpanded(!isExpanded)}>
-                <div className="role-badge">
-                    <Icon size={16} />
+            <button type="button" className="message-header" aria-expanded={isExpanded}
+                onClick={() => setIsExpanded(value => !value)}>
+                <span className="role-badge">
+                    <Icon size="1rem" />
                     <span>{message.role}</span>
                     {message.turnIndex !== null && message.turnIndex !== undefined && (
                         <span className="message-index">Turn {message.turnIndex}</span>
                     )}
-                </div>
-                <div className="message-header-details">
+                </span>
+                {!isExpanded && preview && <span className="message-preview">{preview}</span>}
+                <span className="message-header-details">
                     {showContentIndicators && (hasText || hasReasoning || toolCount > 0) && (
-                        <div className="message-content-types">
+                        <span className="message-content-types">
                             {hasText && (
                                 <span className="message-kind message-kind--text" role="img" aria-label="包含消息文本" title="包含消息文本">
-                                    <MessageSquare size={16} aria-hidden="true" />
+                                    <MessageSquare size="1rem" aria-hidden="true" />
                                 </span>
                             )}
                             {hasReasoning && (
                                 <span className="message-kind message-kind--reasoning" role="img" aria-label="包含 Reasoning" title="包含 Reasoning">
-                                    <Lightbulb size={16} aria-hidden="true" />
+                                    <Lightbulb size="1rem" aria-hidden="true" />
                                 </span>
                             )}
                             {toolCount > 0 && (
                                 <span className="message-kind message-kind--tools" role="img" aria-label={'工具调用：' + toolCount + ' 次'} title={'工具调用：' + toolCount + ' 次'}>
-                                    <Wrench size={16} aria-hidden="true" />
+                                    <Wrench size="1rem" aria-hidden="true" />
                                     <span>{toolCount}</span>
                                 </span>
                             )}
-                        </div>
+                        </span>
                     )}
-                    <div className="expand-icon">
-                        {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    </div>
-                </div>
-            </div>
+                    {duration !== null && (
+                        <span className="message-duration" aria-label={'本轮耗时：' + duration}
+                            title="与前一个 step 的时间戳之差">{duration}</span>
+                    )}
+                    <span className="expand-icon">
+                        {isExpanded ? <ChevronDown size="1rem" /> : <ChevronRight size="1rem" />}
+                    </span>
+                </span>
+            </button>
 
             {isExpanded && (
                 <div className="message-content">

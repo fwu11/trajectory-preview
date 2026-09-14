@@ -13,10 +13,10 @@ const PatchViewer = ({ patch }) => {
         <div className="patch-container">
             <div className="patch-header" onClick={() => setIsOpen(!isOpen)}>
                 <div className="patch-title">
-                    <GitCommit size={20} className="patch-icon" />
+                    <GitCommit size="1.25rem" className="patch-icon" />
                     <span>Final Result Git Patch</span>
                 </div>
-                {isOpen ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+                {isOpen ? <ChevronDown size="1.25rem" /> : <ChevronRight size="1.25rem" />}
             </div>
 
             {isOpen && (

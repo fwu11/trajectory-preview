@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { FolderOpen, Plus } from 'lucide-react';
+import { Columns2, Database, FolderOpen, Plus } from 'lucide-react';
 import FileUploader from './components/FileUploader';
 import TrajectoryViewer from './components/TrajectoryViewer';
 import Notifications from './components/Notifications';
@@ -9,15 +9,16 @@ import TrajectorySidebar from './components/TrajectorySidebar';
 import ServerDataSource from './components/ServerDataSource';
 import useServerTrajectories from './hooks/useServerTrajectories';
 import { parseTrajectoryContent } from './helpers';
+import { LOCAL_UPLOADS_ENABLED, UI_SCALE } from './uiConfig';
 import './App.css';
 
 const MAX_NOTIFICATIONS = 5;
 const DEFAULT_PANEL_WIDTH = Math.round(window.innerWidth / 2);
-const MIN_PANEL_WIDTH = 360;
-const PANEL_GUTTER_WIDTH = 280;
-const RESIZE_STEP = 20;
-const RESIZE_STEP_LARGE = 40;
-const SNAP_THRESHOLD = 20;
+const MIN_PANEL_WIDTH = 360 * UI_SCALE;
+const PANEL_GUTTER_WIDTH = 280 * UI_SCALE;
+const RESIZE_STEP = 20 * UI_SCALE;
+const RESIZE_STEP_LARGE = 40 * UI_SCALE;
+const SNAP_THRESHOLD = 20 * UI_SCALE;
 const SNAP_FRACTIONS = [0.25, 0.5, 0.75];
 
 const snapPanelWidth = (width, viewportWidth) => {
@@ -43,6 +44,7 @@ function App() {
   const [rightTrajectories, setRightTrajectories] = useState([]);
   const [leftSelectedIndex, setLeftSelectedIndex] = useState(0);
   const [rightSelectedIndex, setRightSelectedIndex] = useState(0);
+  const [rightSourcePath, setRightSourcePath] = useState('');
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false);
   const [rightSidebarOpen, setRightSidebarOpen] = useState(false);
   const [comparisonOpen, setComparisonOpen] = useState(false);
@@ -121,6 +123,7 @@ function App() {
       setLeftSelectedIndex(0);
       setLeftSidebarOpen(trajectories.length > 1);
     } else {
+      setRightSourcePath('');
       setRightTrajectories(trajectories);
       setRightFileData(trajectories[0]);
       setRightSelectedIndex(0);
@@ -158,9 +161,23 @@ function App() {
     loadFile: loadServerFile, refresh: refreshServerFiles, detach: detachServer,
   } = useServerTrajectories(handleServerLoaded, addNotification);
   const evaluationActive = serverActive && serverSource.mode === 'evaluation';
+  const canCompare = Boolean(leftFileData) && !serverFileLoading && !serverFileError;
+
+  const pinCurrentTrajectory = useCallback(() => {
+    if (!leftFileData || serverFileLoading || serverFileError) return;
+    setRightFileData(leftFileData);
+    setRightSourcePath(selectedServerPath);
+    setRightTrajectories(evaluationActive ? [leftFileData] : leftTrajectories);
+    setRightSelectedIndex(evaluationActive ? 0 : leftSelectedIndex);
+    setRightSidebarOpen(!evaluationActive && leftTrajectories.length > 1);
+    setScrollLocked(false);
+    setComparisonOpen(true);
+  }, [leftFileData, serverFileLoading, serverFileError, selectedServerPath,
+    evaluationActive, leftTrajectories, leftSelectedIndex]);
 
   const parseFileToTarget = useCallback(
     (file, target) => {
+      if (!LOCAL_UPLOADS_ENABLED) return;
       if (!/\.jsonl?$/i.test(file.name) && file.type !== 'application/json') {
         addNotification('"' + file.name + '" is not a supported file type. Please drop a JSON or JSONL file.');
         return;
@@ -205,6 +222,7 @@ function App() {
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    disabled: !LOCAL_UPLOADS_ENABLED,
     onDrop: onLeftDrop,
     accept: { 'application/json': ['.json', '.jsonl'] },
     noClick: !!leftFileData || evaluationActive,
@@ -213,6 +231,7 @@ function App() {
   });
 
   const rightDropzone = useDropzone({
+    disabled: !LOCAL_UPLOADS_ENABLED,
     onDrop: onRightDrop,
     accept: { 'application/json': ['.json', '.jsonl'] },
     noClick: !!rightFileData,
@@ -223,8 +242,9 @@ function App() {
 
   const openComparisonPanel = useCallback((e) => {
     e?.stopPropagation?.();
-    setComparisonOpen(true);
-  }, []);
+    if (LOCAL_UPLOADS_ENABLED) setComparisonOpen(true);
+    else pinCurrentTrajectory();
+  }, [pinCurrentTrajectory]);
 
   const closeComparisonPanel = useCallback(() => {
     setComparisonOpen(false);
@@ -251,8 +271,9 @@ function App() {
   }, []);
 
   const handleRightFabClick = useCallback(() => {
-    rightFileInputRef.current?.click();
-  }, []);
+    if (LOCAL_UPLOADS_ENABLED) rightFileInputRef.current?.click();
+    else pinCurrentTrajectory();
+  }, [pinCurrentTrajectory]);
 
   const handleLeftFabChange = useCallback((e) => {
     const file = e.target.files?.[0];
@@ -324,6 +345,23 @@ function App() {
     const targetMax = Math.max(0, target.scrollHeight - target.clientHeight);
 
     target.scrollTop = Math.min(targetMax, Math.max(0, nextTop));
+  }, []);
+
+  useEffect(() => {
+    if (LOCAL_UPLOADS_ENABLED) return undefined;
+    const preventFileDrop = (event) => {
+      const transfer = event.dataTransfer;
+      if (transfer?.files?.length || Array.from(transfer?.types || []).includes('Files')) {
+        event.preventDefault();
+        if (event.type === 'dragover') transfer.dropEffect = 'none';
+      }
+    };
+    window.addEventListener('dragover', preventFileDrop);
+    window.addEventListener('drop', preventFileDrop);
+    return () => {
+      window.removeEventListener('dragover', preventFileDrop);
+      window.removeEventListener('drop', preventFileDrop);
+    };
   }, []);
 
   useEffect(() => {
@@ -500,13 +538,13 @@ function App() {
         <ServerDataSource label={serverSource.label} files={serverSource.files}
           selectedPath={selectedServerPath} isLoading={serverFileLoading} onSelect={loadServerFile} />
       ))}
-      <div {...getRootProps()}
+      <div {...(LOCAL_UPLOADS_ENABLED ? getRootProps() : {})}
         className={[
           'app', comparisonOpen && 'app--comparison-open', isResizing && 'app--is-resizing',
           showSidebar && sidebarOpen && 'app--sidebar-open', sourceToolbar && 'app--with-source',
         ].filter(Boolean).join(' ')}
         style={comparisonOpen ? { '--comparison-panel-width': clampPanelWidth(panelWidth, viewportWidth) + 'px' } : undefined}>
-        <input {...getInputProps()} />
+        {LOCAL_UPLOADS_ENABLED && <input {...getInputProps()} />}
         {showSidebar && (
           <TrajectorySidebar
             key={evaluationActive ? 'evaluation' : 'sft'}
@@ -555,29 +593,43 @@ function App() {
                 variant={comparisonOpen ? 'panel' : 'full'}
                 onFocus={() => setFocusedPanel('left')}
               />
-            ) : (
+            ) : LOCAL_UPLOADS_ENABLED ? (
               <FileUploader isDragActive={isDragActive} />
+            ) : (
+              <div className="trajectory-status" role={serverIndexError ? 'alert' : 'status'}>
+                <Database size="2rem" aria-hidden="true" />
+                <h2>{serverIndexLoading ? '正在读取数据源…' : serverIndexError ? '无法读取数据源'
+                  : serverSource.enabled ? '未找到轨迹文件' : '未配置数据源'}</h2>
+                <p>{serverIndexError || (serverSource.enabled
+                  ? '指定目录中还没有可展示的轨迹文件。'
+                  : '本地文件上传已暂时关闭，请使用 --data-path 或 --eval-dir 指定服务器数据源。')}</p>
+                {serverIndexError && <button onClick={refreshServerFiles}>重试</button>}
+              </div>
             )}
-            {isDragActive && hasContent && (
+            {LOCAL_UPLOADS_ENABLED && isDragActive && hasContent && (
               <div className="drag-overlay drag-overlay--primary">Drop to replace primary trajectory</div>
             )}
           </div>
         </div>
-        {hasContent && (
+        {hasContent && (LOCAL_UPLOADS_ENABLED || canCompare) && (
           <div className="fab-stack">
-            <button className="fab" onClick={handleLeftFabClick}
+            {LOCAL_UPLOADS_ENABLED && <button className="fab" onClick={handleLeftFabClick}
               title="Replace primary trajectory" aria-label="Replace primary trajectory">
-              <FolderOpen size={22} />
-            </button>
+              <FolderOpen size="1.375rem" />
+            </button>}
             <button className="fab fab--accent" onClick={openComparisonPanel}
-              title="Open comparison panel" aria-label="Open comparison panel">
-              <Plus size={22} />
+              title={LOCAL_UPLOADS_ENABLED ? 'Open comparison panel' : '将当前轨迹固定到右侧对比'}
+              aria-label="Open comparison panel">
+              {LOCAL_UPLOADS_ENABLED ? <Plus size="1.375rem" /> : <Columns2 size="1.375rem" />}
             </button>
           </div>
         )}
         <ComparisonPanel
           isOpen={comparisonOpen}
           data={rightFileData}
+          dataKey={rightSourcePath + ':' + rightSelectedIndex}
+          uploadsEnabled={LOCAL_UPLOADS_ENABLED}
+          canReplace={LOCAL_UPLOADS_ENABLED || canCompare}
           isDragActive={rightDropzone.isDragActive}
           getRootProps={rightDropzone.getRootProps}
           getInputProps={rightDropzone.getInputProps}
@@ -604,20 +656,20 @@ function App() {
         />
       </div>
 
-      <input
+      {LOCAL_UPLOADS_ENABLED && <input
         ref={fileInputRef}
         type="file"
         accept=".json,.jsonl,application/json"
         onChange={handleLeftFabChange}
         style={{ display: 'none' }}
-      />
-      <input
+      />}
+      {LOCAL_UPLOADS_ENABLED && <input
         ref={rightFileInputRef}
         type="file"
         accept=".json,.jsonl,application/json"
         onChange={handleRightFabChange}
         style={{ display: 'none' }}
-      />
+      />}
       <Notifications notifications={notifications} onDismiss={dismissNotification} />
     </>
   );

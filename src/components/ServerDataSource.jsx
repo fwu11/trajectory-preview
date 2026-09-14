@@ -9,11 +9,11 @@ const ServerDataSource = ({
   isLoading,
   onSelect,
 }) => {
-  const emptyOptionLabel = files.length === 0 ? 'No JSON or JSONL files found' : 'Local file';
+  const emptyOptionLabel = files.length === 0 ? 'No JSON or JSONL files found' : 'Select a server file';
 
   return (
     <div className="server-data-source" title={`Read-only server source: ${label}`}>
-      <Database size={16} aria-hidden="true" />
+      <Database size="1rem" aria-hidden="true" />
       <span className="server-data-source__label">{label}</span>
       <select
         aria-label="Server trajectory file"
@@ -31,7 +31,7 @@ const ServerDataSource = ({
       {isLoading && (
         <LoaderCircle
           className="server-data-source__spinner"
-          size={16}
+          size="1rem"
           aria-label="Loading server trajectory"
         />
       )}

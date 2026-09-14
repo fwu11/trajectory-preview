@@ -48,7 +48,8 @@ describe('ATIF viewer details', () => {
     const { container } = render(<TrajectoryViewer data={parse(rawTrajectory())} />);
     const messages = container.querySelectorAll('.message-container');
     expect(within(messages[0]).getByRole('img', { name: '包含消息文本' })).toBeInTheDocument();
-    expect(within(messages[0]).queryByText('System instructions')).not.toBeInTheDocument();
+    expect(messages[0].querySelector('.message-preview')).toHaveTextContent('System instructions');
+    expect(messages[0].querySelector('.message-content')).toBeNull();
     expect(within(messages[1]).getAllByRole('img')).toHaveLength(1);
     expect(within(messages[2]).queryByRole('img', { name: '包含消息文本' })).not.toBeInTheDocument();
     expect(within(messages[2]).getByRole('img', { name: '包含 Reasoning' })).toBeInTheDocument();
@@ -59,7 +60,10 @@ describe('ATIF viewer details', () => {
     expect(within(messages[4]).getAllByRole('img')).toHaveLength(2);
 
     fireEvent.click(messages[2].querySelector('.message-header'));
-    expect(screen.queryByText('Inspect the code first.')).not.toBeInTheDocument();
+    expect(messages[2].querySelector('.reasoning-text')).toHaveTextContent('Inspect the code first.');
+    fireEvent.click(messages[2].querySelector('.message-header'));
+    expect(messages[2].querySelector('.reasoning-text')).toBeNull();
+    expect(messages[2].querySelector('.message-preview')).toHaveTextContent('Inspect the code first.');
     expect(within(messages[2]).getByRole('img', { name: '包含 Reasoning' })).toBeInTheDocument();
     expect(within(messages[2]).getByRole('img', { name: '工具调用：1 次' })).toBeInTheDocument();
     expect(screen.getByText('3 turns')).toBeInTheDocument();

@@ -30,7 +30,7 @@ const TrajectorySidebar = ({
         aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}
         title={isOpen ? 'Close sidebar' : 'Open sidebar'}
       >
-        {isOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+        {isOpen ? <ChevronLeft size="1.25rem" /> : <ChevronRight size="1.25rem" />}
       </button>
       <aside className={clsx('trajectory-sidebar', isOpen && 'trajectory-sidebar--open')}
         aria-label={evaluation ? '测评轨迹列表' : 'Trajectory list'} inert={!isOpen}>
@@ -40,14 +40,14 @@ const TrajectorySidebar = ({
           {onRefresh && (
             <button className="sidebar-refresh" onClick={onRefresh} disabled={refreshing}
               aria-label="刷新轨迹列表" title="刷新轨迹列表">
-              <RefreshCw size={16} className={refreshing ? 'is-spinning' : ''} />
+              <RefreshCw size="1rem" className={refreshing ? 'is-spinning' : ''} />
             </button>
           )}
         </div>
         {sourceLabel && <div className="sidebar-source" title={sourceLabel}>{sourceLabel}</div>}
         <div className="sidebar-controls">
           <label className="sidebar-search">
-            <Search size={16} aria-hidden="true" />
+            <Search size="1rem" aria-hidden="true" />
             <input value={query} onChange={event => setQuery(event.target.value)}
               aria-label={evaluation ? '搜索任务、运行名或路径' : 'Search trajectories'}
               placeholder={evaluation ? '搜索任务、运行名或路径' : 'Search trajectories'} />
@@ -55,12 +55,12 @@ const TrajectorySidebar = ({
           <div className="sidebar-navigation">
             <button disabled={!previous} onClick={() => onSelect(previous.index)}
               aria-label={evaluation ? '上一条轨迹' : 'Previous trajectory'}>
-              <ChevronLeft size={16} />{evaluation ? '上一条' : 'Previous'}
+              <ChevronLeft size="1rem" />{evaluation ? '上一条' : 'Previous'}
             </button>
             <span>{selectedPosition < 0 ? '—' : selectedPosition + 1} / {visible.length}</span>
             <button disabled={!next} onClick={() => onSelect(next.index)}
               aria-label={evaluation ? '下一条轨迹' : 'Next trajectory'}>
-              {evaluation ? '下一条' : 'Next'}<ChevronRight size={16} />
+              {evaluation ? '下一条' : 'Next'}<ChevronRight size="1rem" />
             </button>
           </div>
         </div>

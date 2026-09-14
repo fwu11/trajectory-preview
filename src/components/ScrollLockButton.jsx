@@ -11,7 +11,7 @@ const ScrollLockButton = ({ locked, onClick, compact = false }) => {
       aria-label={locked ? 'Unlock scrolling' : 'Lock scrolling'}
       aria-pressed={locked}
     >
-      {locked ? <Lock size={18} /> : <Unlock size={18} />}
+      {locked ? <Lock size="1.125rem" /> : <Unlock size="1.125rem" />}
       <span>{locked ? 'Scroll locked' : 'Independent scroll'}</span>
     </button>
   );

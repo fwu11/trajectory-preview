@@ -42,7 +42,7 @@ export default function OutputBlock({ content }) {
         <pre className="ansi-output" dangerouslySetInnerHTML={{ __html: html }} />
     ) : (
         <SyntaxHighlighter language="text" style={oneLight}
-            customStyle={{ margin: 0, borderRadius: '0.5rem', maxHeight: '400px', overflow: 'auto' }}>
+            customStyle={{ margin: 0, borderRadius: '0.5rem', maxHeight: '25rem', overflow: 'auto' }}>
             {text}
         </SyntaxHighlighter>
     );

@@ -47,7 +47,7 @@ describe('ATIF normalization', () => {
     const data = makeTrajectory();
     data.steps = [{ source: 'system', message: 'reset', observation: { results: [{ content: 'environment reset' }] } }];
     const displayed = processMessages(normalizeATIF(data).messages);
-    expect(displayed).toEqual([{ role: 'system', content: 'reset', observations: ['environment reset'] }]);
+    expect(displayed).toEqual([{ role: 'system', content: 'reset', _atifStepIndex: 0, observations: ['environment reset'] }]);
   });
 
   it('supports mixed JSONL and preserves ordinary SFT objects', () => {

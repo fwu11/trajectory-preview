@@ -34,6 +34,8 @@ describe('terminal output', () => {
       steps: [{ source: 'agent', message: 'done', observation: { results: [{ content: 'standalone feedback' }] } }],
     });
     render(<TrajectoryViewer data={data} />);
+    expect(screen.queryByText('standalone feedback')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('assistant'));
     expect(screen.getByText('standalone feedback')).toBeInTheDocument();
     expect(screen.getByText('1 turns')).toBeInTheDocument();
     fireEvent.click(screen.getByText('assistant'));

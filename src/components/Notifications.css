@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  max-width: 400px;
+  max-width: 25rem;
   max-height: 80vh;
   overflow-y: auto;
 }
@@ -18,7 +18,7 @@
   padding: 0.75rem 1rem;
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-left: 3px solid var(--error-color);
+  border-left: 0.1875rem solid var(--error-color);
   border-radius: 0.5rem;
   color: var(--text-primary);
   font-size: 0.875rem;
@@ -41,8 +41,8 @@
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 2px;
-  border-radius: 4px;
+  padding: 0.125rem;
+  border-radius: 0.25rem;
   display: flex;
   align-items: center;
 }

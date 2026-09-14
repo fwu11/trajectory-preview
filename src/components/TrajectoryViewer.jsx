@@ -5,6 +5,7 @@ import PatchViewer from './PatchViewer';
 import ToolsInfo from './ToolsInfo';
 import ATIFMetadata from './ATIFMetadata';
 import { isATIF, processMessages } from '../helpers';
+import { getATIFStepDurations } from '../atifMetadata';
 import './TrajectoryViewer.css';
 
 const TrajectoryViewer = ({
@@ -52,6 +53,7 @@ const TrajectoryViewer = ({
 
   const patch = data.test_result?.git_patch;
   const showATIFDetails = isATIF(data);
+  const stepDurations = useMemo(() => getATIFStepDurations(data), [data]);
 
   return (
     <div className={clsx('trajectory-wrapper', `trajectory-wrapper--${variant}`)}>
@@ -80,7 +82,8 @@ const TrajectoryViewer = ({
 
           <div className="messages-list">
             {messagesWithTurns.map((msg, index) => (
-              <Message key={index} message={msg} showContentIndicators={showATIFDetails} />
+              <Message key={index} message={msg} showContentIndicators={showATIFDetails}
+                duration={stepDurations?.[msg._atifStepIndex] ?? null} />
             ))}
           </div>
 

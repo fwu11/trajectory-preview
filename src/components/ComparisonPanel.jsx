@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FolderOpen, Plus, X } from 'lucide-react';
+import { FolderOpen, Pin, Plus, X } from 'lucide-react';
 import FileUploader from './FileUploader';
 import TrajectoryViewer from './TrajectoryViewer';
 import ScrollLockButton from './ScrollLockButton';
@@ -12,6 +12,9 @@ const MotionAside = motion.aside;
 const ComparisonPanel = ({
   isOpen,
   data,
+  dataKey,
+  uploadsEnabled = false,
+  canReplace = true,
   isDragActive,
   getRootProps,
   getInputProps,
@@ -33,7 +36,8 @@ const ComparisonPanel = ({
   sidebarOpen = false,
   onToggleSidebar,
 }) => {
-  const rootProps = getRootProps({ className: 'comparison-panel' });
+  const rootProps = uploadsEnabled ? getRootProps({ className: 'comparison-panel' })
+    : { className: 'comparison-panel' };
   const stopPanelClick = (event) => event.stopPropagation();
 
   return (
@@ -70,14 +74,15 @@ const ComparisonPanel = ({
               {data && (
                 <button
                   className="comparison-panel__icon-button"
+                  disabled={!canReplace}
                   onClick={(event) => {
                     stopPanelClick(event);
                     onReplaceClick();
                   }}
-                  title="Replace comparison trajectory"
-                  aria-label="Replace comparison trajectory"
+                  title={uploadsEnabled ? 'Replace comparison trajectory' : '使用左侧当前轨迹更新对比'}
+                  aria-label={uploadsEnabled ? 'Replace comparison trajectory' : 'Use primary trajectory for comparison'}
                 >
-                  <FolderOpen size={18} />
+                  {uploadsEnabled ? <FolderOpen size="1.125rem" /> : <Pin size="1.125rem" />}
                 </button>
               )}
               <button
@@ -89,13 +94,14 @@ const ComparisonPanel = ({
                 title="Close comparison panel"
                 aria-label="Close comparison panel"
               >
-                <X size={18} />
+                <X size="1.125rem" />
               </button>
             </div>
           </div>
 
-          <div className="comparison-panel__body" id="comparison-panel-body">
-            <input {...getInputProps()} />
+          <div className={'comparison-panel__body' + (sidebarOpen && trajectories.length > 1
+            ? ' comparison-panel__body--sidebar-open' : '')} id="comparison-panel-body">
+            {uploadsEnabled && <input {...getInputProps()} />}
             {data ? (
               <>
                 {trajectories.length > 1 && (
@@ -109,29 +115,32 @@ const ComparisonPanel = ({
                   />
                 )}
                 <TrajectoryViewer
+                  key={dataKey}
                   data={data}
                   showTitle={false}
                   containerRef={scrollRef}
                   variant="panel"
                   onFocus={onFocus}
                 />
-                {isDragActive && (
+                {uploadsEnabled && isDragActive && (
                   <div className="comparison-panel__drag-overlay">
                     Drop to replace comparison trajectory
                   </div>
                 )}
               </>
-            ) : (
+            ) : uploadsEnabled ? (
               <FileUploader
                 isDragActive={isDragActive}
                 variant="panel"
                 idleText="Drag 'n' drop a comparison JSON file here, or click to select one"
                 activeText="Drop the comparison JSON file here ..."
               />
+            ) : (
+              <p className="comparison-panel__empty">从左侧选择轨迹后固定到此处进行对比。</p>
             )}
           </div>
 
-          {!data && (
+          {uploadsEnabled && !data && (
             <button
               className="comparison-panel__cta"
               onClick={(event) => {
@@ -140,7 +149,7 @@ const ComparisonPanel = ({
               }}
               aria-label="Select comparison file"
             >
-              <Plus size={16} />
+              <Plus size="1rem" />
               Select comparison file
             </button>
           )}

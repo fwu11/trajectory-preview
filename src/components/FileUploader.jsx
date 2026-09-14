@@ -12,7 +12,7 @@ const FileUploader = ({
   return (
     <div className={`uploader-container uploader-container--${variant}`}>
       <div className={clsx('dropzone', `dropzone--${variant}`, isDragActive && 'active')}>
-        <UploadCloud size={variant === 'panel' ? 40 : 64} className="icon" />
+        <UploadCloud size={variant === 'panel' ? '2.5rem' : '4rem'} className="icon" />
         <p>{isDragActive ? activeText : idleText}</p>
       </div>
     </div>

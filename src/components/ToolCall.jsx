@@ -21,11 +21,11 @@ const ToolCall = ({ toolCall }) => {
 
     const getIcon = () => {
         switch (fn.name) {
-            case 'terminal': return <Terminal size={16} className="tool-icon" />;
-            case 'file_editor': return <FileText size={16} className="tool-icon" />;
-            case 'think': return <Brain size={16} className="tool-icon" />;
-            case 'finish': return <Flag size={16} className="tool-icon" />;
-            default: return <Terminal size={16} className="tool-icon" />;
+            case 'terminal': return <Terminal size="1rem" className="tool-icon" />;
+            case 'file_editor': return <FileText size="1rem" className="tool-icon" />;
+            case 'think': return <Brain size="1rem" className="tool-icon" />;
+            case 'finish': return <Flag size="1rem" className="tool-icon" />;
+            default: return <Terminal size="1rem" className="tool-icon" />;
         }
     };
 
@@ -130,7 +130,7 @@ const ToolCall = ({ toolCall }) => {
         <div className={clsx("tool-call-container", fn.name)}>
             <div className="tool-header" onClick={() => setIsOpen(!isOpen)}>
                 <div className="tool-title">
-                    {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                    {isOpen ? <ChevronDown size="1rem" /> : <ChevronRight size="1rem" />}
                     {getIcon()}
                     <span className="fn-name">{fn.name}</span>
                     {parsedArgs.summary && (
@@ -138,7 +138,7 @@ const ToolCall = ({ toolCall }) => {
                     )}
                 </div>
                 <div className="tool-status">
-                    {output ? <CheckCircle size={16} className="success" /> : <XCircle size={16} className="pending" />}
+                    {output ? <CheckCircle size="1rem" className="success" /> : <XCircle size="1rem" className="pending" />}
                 </div>
             </div>
 

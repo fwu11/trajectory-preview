@@ -32,6 +32,23 @@ function formatDuration(milliseconds) {
   ].filter(Boolean).join(' ');
 }
 
+/** Each Harbor row measures the interval since the immediately preceding step. */
+export function getATIFStepDurations(data) {
+  if (!isATIF(data)) return null;
+  const timestamps = data.steps.map(step => readTimestamp(step?.timestamp));
+  return timestamps.map((current, index) => {
+    const previous = timestamps[index - 1];
+    if (!current || !previous || current.zoned !== previous.zoned) return null;
+    const milliseconds = current.milliseconds - previous.milliseconds;
+    if (milliseconds < 0) return null;
+    const seconds = milliseconds / 1000;
+    if (seconds < 0.01) return '<0.01s';
+    if (seconds < 10) return seconds.toFixed(2) + 's';
+    if (seconds < 60) return seconds.toFixed(1) + 's';
+    return formatDuration(Math.round(seconds) * 1000);
+  });
+}
+
 /** Read only recorded ATIF metadata; ordinary SFT records have no evaluation summary. */
 export function getATIFMetadata(data) {
   if (!isATIF(data)) return null;

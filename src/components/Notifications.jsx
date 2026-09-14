@@ -16,7 +16,7 @@ const Notifications = ({ notifications, onDismiss }) => {
             onClick={() => onDismiss(n.id)}
             aria-label="Dismiss notification"
           >
-            <X size={14} />
+            <X size="0.875rem" />
           </button>
         </div>
       ))}

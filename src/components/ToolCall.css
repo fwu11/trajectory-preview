@@ -74,7 +74,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 400px;
+    max-width: 25rem;
 }
 
 /* NEW STYLES */
@@ -93,7 +93,7 @@
 }
 
 .info-label {
-    min-width: 80px;
+    min-width: 5rem;
     font-size: 0.8rem;
     color: var(--text-secondary);
     font-weight: 500;
@@ -162,7 +162,7 @@
     font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
     font-size: 0.85rem;
     line-height: 1.6;
-    max-height: 400px;
+    max-height: 25rem;
     overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

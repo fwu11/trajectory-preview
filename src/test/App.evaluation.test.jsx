@@ -68,28 +68,26 @@ describe('evaluation browsing', () => {
     expect(sidebar.querySelectorAll('.sidebar-item')).toHaveLength(0);
   });
 
-  it('preserves JSONL upload navigation and comparison uploads', async () => {
-    mockSource();
+  it('pins the current evaluation for comparison without an upload entry point', async () => {
+    const fetchMock = mockSource();
     const { container } = render(<App />);
     await screen.findByText('Content 0');
-    const sft = [
-      { instance_id: 'sft-first', messages: [{ role: 'assistant', content: 'SFT first message' }] },
-      { instance_id: 'sft-second', messages: [{ role: 'assistant', content: 'SFT second message' }] },
-    ];
-    fireEvent.change(container.querySelector('input[type=file]'), {
-      target: { files: [new File([sft.map(JSON.stringify).join('\n')], 'training.jsonl', { type: 'application/json' })] },
-    });
-    await screen.findByText('SFT first message');
-    expect(screen.queryByRole('complementary', { name: '测评轨迹列表' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next trajectory' }));
-    expect(screen.getByText('SFT second message')).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: 'Open comparison panel' }));
-    await waitFor(() => expect(container.querySelector('.comparison-panel input[type=file]')).not.toBeNull());
-    fireEvent.change(container.querySelector('.comparison-panel input[type=file]'), {
-      target: { files: [new File([JSON.stringify(atif('comparison'))], 'trajectory.json', { type: 'application/json' })] },
-    });
-    expect(await screen.findByText('Content comparison')).toBeInTheDocument();
-    expect(screen.getByText('SFT second message')).toBeInTheDocument();
+    const comparison = container.querySelector('.comparison-panel');
+    expect(within(comparison).getByText('Content 0')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('input[type=file]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Replace primary trajectory' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle(files[1].path));
+    expect(await within(container.querySelector('.primary-pane')).findByText('Content 1')).toBeInTheDocument();
+    expect(within(comparison).getByText('Content 0')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Use primary trajectory for comparison' }));
+    expect(within(comparison).getByText('Content 1')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close comparison panel' }));
+    await waitFor(() => expect(container.querySelector('.comparison-panel')).toBeNull());
+    expect(screen.getByText('Content 1')).toBeInTheDocument();
   });
 });

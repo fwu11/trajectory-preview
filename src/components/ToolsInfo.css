@@ -8,8 +8,8 @@
   cursor: pointer;
   transition: color 0.2s ease;
   user-select: none;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
 }
 
 .tools-count:hover {
@@ -23,23 +23,23 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  min-width: 200px;
-  max-width: 300px;
+  min-width: 12.5rem;
+  max-width: 18.75rem;
   animation: fadeIn 0.15s ease;
 }
 
 .tools-popup.above {
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 0.5rem);
 }
 
 .tools-popup.below {
-  top: calc(100% + 8px);
+  top: calc(100% + 0.5rem);
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px);
+    transform: translateX(-50%) translateY(-0.25rem);
   }
   to {
     opacity: 1;
@@ -52,26 +52,26 @@
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 8px;
-  max-height: 400px;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  max-height: 25rem;
   overflow-y: auto;
-  box-shadow: 0 8px 32px var(--shadow-color);
+  box-shadow: 0 0.5rem 2rem var(--shadow-color);
 }
 
 /* Scrollbars match the light surfaces. */
 .tools-list::-webkit-scrollbar {
-  width: 6px;
+  width: 0.375rem;
 }
 
 .tools-list::-webkit-scrollbar-track {
   background: var(--bg-tertiary);
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .tools-list::-webkit-scrollbar-thumb {
   background: var(--border-color);
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .tools-list::-webkit-scrollbar-thumb:hover {
@@ -81,8 +81,8 @@
 /* Individual tool item */
 .tool-item {
   position: relative;
-  padding: 8px 10px;
-  border-radius: 4px;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.25rem;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -106,16 +106,16 @@
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
-  border-radius: 6px;
-  padding: 10px 12px;
-  min-width: 300px;
-  max-width: 500px;
-  max-height: 400px;
+  border-radius: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  min-width: 18.75rem;
+  max-width: 31.25rem;
+  max-height: 25rem;
   overflow-y: auto;
   color: var(--text-secondary);
   font-size: 0.75rem;
   line-height: 1.5;
-  box-shadow: 0 4px 16px var(--shadow-color);
+  box-shadow: 0 0.25rem 1rem var(--shadow-color);
   z-index: 1002;
   animation: slideIn 0.15s ease;
   pointer-events: auto;
@@ -124,17 +124,17 @@
 
 /* Custom scrollbar for description tooltip */
 .tool-description-tooltip::-webkit-scrollbar {
-  width: 6px;
+  width: 0.375rem;
 }
 
 .tool-description-tooltip::-webkit-scrollbar-track {
   background: var(--bg-tertiary);
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .tool-description-tooltip::-webkit-scrollbar-thumb {
   background: var(--border-color);
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .tool-description-tooltip::-webkit-scrollbar-thumb:hover {
@@ -144,7 +144,7 @@
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(-0.5rem);
   }
   to {
     opacity: 1;
@@ -159,7 +159,7 @@
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  border: 6px solid transparent;
+  border: 0.375rem solid transparent;
   border-top-color: var(--glass-border);
 }
 
@@ -169,6 +169,6 @@
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  border: 6px solid transparent;
+  border: 0.375rem solid transparent;
   border-bottom-color: var(--glass-border);
 }

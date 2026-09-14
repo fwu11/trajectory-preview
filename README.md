@@ -1,14 +1,16 @@
 # Agent Trajectory Visualizer
 
-A modern, offline-first React application to visualize agentic trajectories from SFT JSON/JSONL data and ATIF evaluation logs.
+A React application to browse server-side SFT JSON/JSONL data and ATIF evaluation logs.
 
 ## Features
 
-- **Drag & Drop Loading**: Load JSON or JSONL files, including mixed SFT and ATIF trajectories.
-- **Light UI**: Light surfaces, readable code and terminal output, and clean typography (`Inter` + `JetBrains Mono`).
+- **Server Data Loading**: Read JSON / JSONL files or evaluation directories configured at startup. Browser drag-and-drop and file-picker uploads are temporarily disabled.
+- **Compact Light UI**: Text, icons and spacing use 80% of the previous size. Keep browser zoom at 100%.
+- **Comparison**: Pin the current server trajectory on the right, then browse another on the left. JSONL rows can be selected independently in both panes.
 - **Evaluation Collections**: Recursively discover existing Harbor trajectories and browse them by run name with search, previous/next navigation, and refresh.
 - **Rich Message Visualization**:
-  - Distinguishes **System** (yellow, folded by default), **User** (blue), and **Assistant** (purple) messages.
+  - Distinguishes **System** (yellow), **User** (blue), and **Assistant** (purple) messages; all start collapsed.
+  - Collapsed rows preview message text, falling back to reasoning when no text is present. Harbor / ATIF rows also show the recorded step interval when available.
   - Renders Markdown content with syntax highlighting.
   - Collapsible messages.
 - **Coherent Tool Execution**:
@@ -36,24 +38,24 @@ npm install
 
 | 使用场景 | 数据源参数 | 页面行为 |
 | --- | --- | --- |
-| 浏览器上传本地文件 | 不传数据源参数 | 打开上传页，拖入 JSON / JSONL |
+| 未指定服务器数据源 | 不传数据源参数 | 显示数据源提示页，本地上传已关闭 |
 | 服务器上的单个文件 | `--data-path /path/to/train.jsonl` | 自动打开文件，JSONL 按行切换 |
 | 服务器上的普通数据目录 | `--data-path /path/to/sft-data` | 递归列出 JSON / JSONL，在顶部切换文件 |
 | Harbor 测评结果目录 | `--eval-dir /path/to/evaluation-results` | 递归列出已有轨迹，在侧栏按 run 切换 |
 
-`--data-dir` 是 `--data-path` 的别名。普通数据源与测评数据源互斥，不能同时配置；环境变量也参与检查。如果当前终端曾设置过数据源变量，切换模式或回到纯上传模式前先清除：
+`--data-dir` 是 `--data-path` 的别名。普通数据源与测评数据源互斥，不能同时配置；环境变量也参与检查。如果当前终端曾设置过数据源变量，切换模式或取消数据源配置前先清除：
 
 ```bash
 unset TRAJECTORY_DATA_PATH TRAJECTORY_EVAL_DIR
 ```
 
-### 1. 浏览器上传本地 JSON / JSONL
+### 1. 不指定数据源（仅显示提示页）
 
 ```bash
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-打开 [http://127.0.0.1:5173](http://127.0.0.1:5173)，拖入文件或点击上传；JSONL 的每行轨迹会显示在侧栏中。
+打开 [http://127.0.0.1:5173](http://127.0.0.1:5173) 后显示“未配置数据源”。当前不提供拖拽或点击上传入口；要浏览实际轨迹，请使用下面的服务器文件、目录或测评目录启动命令。
 
 ### 2. 直接读取服务器上的单个文件
 
@@ -117,7 +119,7 @@ npm run build
 
 然后根据需要选择**一条**预览命令：
 
-**仅浏览器上传：**
+**仅启动提示页（未配置数据源）：**
 
 ```bash
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
@@ -139,7 +141,7 @@ npm run preview -- \
   --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。预览服务同样提供服务器数据读取接口；纯静态 Nginx / Docker 部署仅支持浏览器上传，不能使用这些目录参数。
+打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。预览服务同样提供服务器数据读取接口。纯静态 Nginx / Docker / GitHub Pages 不包含该接口，在本地上传关闭时只会显示数据源提示页；浏览实际数据请使用带数据源参数的 dev / preview 服务。
 
 ### 7. 远程服务器访问
 
@@ -188,8 +190,8 @@ loaded automatically when the page opens, and the source selector at the top of
 the page can switch between files.
 
 The data API is read-only and only serves `.json` and `.jsonl` files within the
-configured path. Nested symbolic links are not followed. Local drag and drop
-continues to work.
+configured path. Nested symbolic links are not followed. Browser uploads are
+temporarily disabled, including the replace-file controls in both panes.
 
 ## Browse Evaluation Trajectories
 
@@ -215,10 +217,31 @@ and invalidates cached files whose size or modification time changed. If the
 selected file was removed, the first remaining file is selected. An unreadable
 or malformed file displays an error while the rest of the list remains usable.
 
-Local JSON/JSONL uploads and the comparison panel continue to work. Uploading a
-local file replaces the primary collection; “返回测评目录” returns to the
-configured evaluation directory. Evaluation directory browsing uses the primary
-panel; the comparison panel accepts uploaded files.
+Use the comparison button to pin the currently displayed trajectory on the
+right. Selecting another evaluation file on the left leaves the pinned
+trajectory unchanged. The pin button in the comparison header replaces it with
+the current left trajectory. Pinning uses the already loaded data and does not
+read an extra file. Server-loaded JSONL collections retain independent row
+navigation in both panes.
+
+## Interface Defaults
+
+Local uploads are temporarily disabled through `LOCAL_UPLOADS_ENABLED = false`
+in `src/uiConfig.js`; the upload implementation is retained for later reopening.
+File drops are blocked so they cannot replace a trajectory or navigate the
+browser to a dropped file.
+
+`UI_SCALE = 0.8` in the same file sets the default interface size. Text, icons,
+sidebar dimensions and spacing scale together using relative units; scrolling
+and comparison resizing use normal page coordinates. Use 100% browser zoom.
+Rebuild with `npm run build` after changing these defaults when using preview.
+
+SFT and Harbor messages start collapsed in both panes. Each collapsed row shows
+the beginning of its message text, or its `reasoning_content` when message text
+is empty. Whitespace is condensed and long previews are truncated; tool-only
+rows keep the preview empty. Click a row (or focus it and press Enter / Space)
+to expand the full content with its original paragraphs and code line breaks.
+On narrow panels the preview moves below the role and controls.
 
 ## ATIF Support and Light Theme
 
@@ -240,8 +263,16 @@ when other totals are available, while a recorded zero is displayed as zero.
 Each ATIF message header marks the content it contains: a speech bubble for
 message text, a light bulb for reasoning, and a wrench with the number of tool
 calls. These indicators remain visible when a message is collapsed. The format
-is detected per trajectory, so ordinary SFT `messages` records keep their
-existing display, including in mixed JSONL collections and comparison panels.
+is detected per trajectory, including in mixed JSONL collections and comparison
+panels; ordinary SFT `messages` records do not show these indicators.
+
+Harbor / ATIF rows show elapsed time on the right, calculated from the current
+step timestamp minus the immediately preceding step timestamp (the same basis
+as the ATIF Visualizer extension). This includes the recorded interval between
+steps, rather than just model inference time. The first step and steps with
+missing, invalid, reversed or incompatible timestamps have no duration label;
+gaps are not filled by looking further back. Merged tool outputs do not add rows
+or shift the timing to another step. SFT rows never show a duration label.
 
 The application uses a light theme throughout, including Markdown code,
 tool output, ANSI colors, tool descriptions, comparison panels and git patches.
@@ -301,6 +332,10 @@ Your trajectory JSON file should follow this structure:
 - **CSS Modules / Variables** for styling
 
 ## Docker Deployment
+
+The bundled Docker image serves static files only. With local uploads disabled,
+it displays the data-source guidance page; use the dev / preview server with
+`--data-path` or `--eval-dir` to browse trajectories.
 
 1.  **Build the Image**:
     ```bash
