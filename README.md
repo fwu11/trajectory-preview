@@ -247,6 +247,17 @@ trajectory and remains accessible while scrolling. Individual rows can still
 be toggled separately. Comparison panes have independent controls, and switching
 trajectories starts collapsed again.
 
+Both SFT and Harbor trajectories provide tool filter buttons below the summary.
+“全部” shows the normal view. Selecting a tool keeps turns that call that tool
+at normal opacity and dims other messages without hiding them or changing turn
+numbers. A turn calling multiple tools matches any one of those tool filters.
+Dimmed messages remain expandable and become fully readable while focused.
+Tool choices include declared definitions and any additional names found in
+actual calls; tools that were declared but never called show zero matching turns.
+Filtering preserves expansion state, works independently in comparison panes,
+and resets to “全部” when switching trajectories. Trajectories with no tools
+omit the filter bar.
+
 ## ATIF Support and Light Theme
 
 JSON, JSONL and server-loaded files share the same ATIF conversion. ATIF

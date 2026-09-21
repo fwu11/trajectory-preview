@@ -142,6 +142,53 @@
     font-weight: 500;
 }
 
+.tool-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    background: var(--bg-secondary);
+}
+
+.tool-filter__label,
+.tool-filter__summary {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.tool-filter__summary {
+    margin-left: auto;
+}
+
+.tool-filter__option {
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.tool-filter__option:hover {
+    border-color: var(--accent-color);
+}
+
+.tool-filter__option[aria-pressed="true"] {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--on-accent);
+}
+
 .messages-list {
     display: flex;
     flex-direction: column;

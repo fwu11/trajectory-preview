@@ -8,7 +8,7 @@ import ToolCall from './ToolCall';
 import OutputBlock from './OutputBlock';
 import './Message.css';
 
-const Message = ({ message, showContentIndicators = false, duration = null, isExpanded = false, onToggle }) => {
+const Message = ({ message, showContentIndicators = false, duration = null, isExpanded = false, onToggle, dimmed = false }) => {
     const Icon = message.role === 'user' ? User : (message.role === 'assistant' ? Bot : Settings);
     const hasText = typeof message.content === 'string' && message.content.trim().length > 0;
     const hasReasoning = typeof message.reasoning_content === 'string' && message.reasoning_content.trim().length > 0;
@@ -18,7 +18,7 @@ const Message = ({ message, showContentIndicators = false, duration = null, isEx
     const preview = compactPreview.length > 240 ? compactPreview.slice(0, 240).trimEnd() + '…' : compactPreview;
 
     return (
-        <div className={clsx("message-container", message.role)}>
+        <div className={clsx("message-container", message.role, { 'message-container--dimmed': dimmed })}>
             <button type="button" className="message-header" aria-expanded={isExpanded}
                 onClick={onToggle}>
                 <span className="role-badge">

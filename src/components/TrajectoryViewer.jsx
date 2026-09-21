@@ -5,7 +5,7 @@ import Message from './Message';
 import PatchViewer from './PatchViewer';
 import ToolsInfo from './ToolsInfo';
 import ATIFMetadata from './ATIFMetadata';
-import { isATIF, processMessages } from '../helpers';
+import { getTrajectoryToolNames, isATIF, messageUsesTool, processMessages } from '../helpers';
 import { getATIFStepDurations } from '../atifMetadata';
 import './TrajectoryViewer.css';
 
@@ -19,10 +19,15 @@ const TrajectoryViewer = ({
   displayName,
 }) => {
   const [expandedMessages, setExpandedMessages] = useState(() => new Set());
+  const [selectedTool, setSelectedTool] = useState(null);
   const processedMessages = useMemo(() => {
     if (!data?.messages) return [];
     return processMessages(data.messages);
   }, [data]);
+
+  const toolNames = useMemo(() => getTrajectoryToolNames(data.tools, processedMessages), [data.tools, processedMessages]);
+  const matchingTurns = selectedTool === null ? null
+    : processedMessages.filter(message => messageUsesTool(message, selectedTool)).length;
 
   const assistantTurnCount = useMemo(() => {
     return processedMessages.filter(msg => msg.role === 'assistant').length;
@@ -106,10 +111,31 @@ const TrajectoryViewer = ({
             {showATIFDetails && <ATIFMetadata data={data} />}
           </div>
 
+          {toolNames.length > 0 && (
+            <div className="tool-filter" role="group" aria-label="按工具筛选 turn">
+              <span className="tool-filter__label">工具</span>
+              <button type="button" className="tool-filter__option" aria-pressed={selectedTool === null}
+                onClick={() => setSelectedTool(null)}>全部</button>
+              {toolNames.map(name => (
+                <button type="button" className="tool-filter__option" key={name}
+                  aria-label={'筛选工具：' + name} title={name}
+                  aria-pressed={selectedTool === name} onClick={() => setSelectedTool(name)}>
+                  {name}
+                </button>
+              ))}
+              {selectedTool !== null && (
+                <span className="tool-filter__summary" role="status">
+                  匹配 {matchingTurns} / {assistantTurnCount} 个 turn
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="messages-list">
             {messagesWithTurns.map((msg, index) => (
               <Message key={index} message={msg} showContentIndicators={showATIFDetails}
                 isExpanded={expandedMessages.has(index)} onToggle={() => toggleMessage(index)}
+                dimmed={selectedTool !== null && !messageUsesTool(msg, selectedTool)}
                 duration={stepDurations?.[msg._atifStepIndex] ?? null} />
             ))}
           </div>

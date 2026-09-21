@@ -72,6 +72,32 @@ export function normalizeATIF(data) {
     };
 }
 
+export function getToolName(tool) {
+    return [tool?.function?.name, tool?.name]
+        .find(name => typeof name === 'string' && name.trim())?.trim() || '';
+}
+
+/** Include declared tools, plus calls from trajectories with incomplete definitions. */
+export function getTrajectoryToolNames(tools, messages) {
+    const names = new Set();
+    const addTool = tool => {
+        const name = getToolName(tool);
+        if (name) names.add(name);
+    };
+    if (Array.isArray(tools)) tools.forEach(addTool);
+    for (const message of messages) {
+        if (message.role === 'assistant' && Array.isArray(message.tool_calls)) {
+            message.tool_calls.forEach(addTool);
+        }
+    }
+    return [...names];
+}
+
+export function messageUsesTool(message, toolName) {
+    return message.role === 'assistant' && Array.isArray(message.tool_calls)
+        && message.tool_calls.some(call => getToolName(call) === toolName);
+}
+
 export function processMessages(messages) {
     const toolOutputs = new Map();
 
