@@ -242,6 +242,10 @@ is empty. Whitespace is condensed and long previews are truncated; tool-only
 rows keep the preview empty. Click a row (or focus it and press Enter / Space)
 to expand the full content with its original paragraphs and code line breaks.
 On narrow panels the preview moves below the role and controls.
+The upper-right “全部展开” / “全部折叠” button toggles all messages in the current
+trajectory and remains accessible while scrolling. Individual rows can still
+be toggled separately. Comparison panes have independent controls, and switching
+trajectories starts collapsed again.
 
 ## ATIF Support and Light Theme
 

@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { ChevronsDown, ChevronsUp } from 'lucide-react';
 import clsx from 'clsx';
 import Message from './Message';
 import PatchViewer from './PatchViewer';
@@ -17,6 +18,7 @@ const TrajectoryViewer = ({
   onFocus,
   displayName,
 }) => {
+  const [expandedMessages, setExpandedMessages] = useState(() => new Set());
   const processedMessages = useMemo(() => {
     if (!data?.messages) return [];
     return processMessages(data.messages);
@@ -54,6 +56,19 @@ const TrajectoryViewer = ({
   const patch = data.test_result?.git_patch;
   const showATIFDetails = isATIF(data);
   const stepDurations = useMemo(() => getATIFStepDurations(data), [data]);
+  const allExpanded = messagesWithTurns.length > 0
+    && messagesWithTurns.every((_, index) => expandedMessages.has(index));
+  const toggleMessage = index => {
+    setExpandedMessages(previous => {
+      const next = new Set(previous);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  };
+  const toggleAllMessages = () => {
+    setExpandedMessages(allExpanded ? new Set() : new Set(messagesWithTurns.map((_, index) => index)));
+  };
 
   return (
     <div className={clsx('trajectory-wrapper', `trajectory-wrapper--${variant}`)}>
@@ -64,6 +79,17 @@ const TrajectoryViewer = ({
         onFocus={onFocus}
       >
         <div className="trajectory-container">
+          {messagesWithTurns.length > 0 && (
+            <div className="viewer-actions">
+              <button type="button" className="viewer-expand-toggle" onClick={toggleAllMessages}
+                aria-expanded={allExpanded}
+                title={allExpanded ? '折叠当前轨迹的全部消息' : '展开当前轨迹的全部消息'}>
+                {allExpanded ? <ChevronsUp size="1rem" aria-hidden="true" />
+                  : <ChevronsDown size="1rem" aria-hidden="true" />}
+                {allExpanded ? '全部折叠' : '全部展开'}
+              </button>
+            </div>
+          )}
           <div className="viewer-header">
             {showTitle && <h1>{displayName || title}</h1>}
             <div className="meta">
@@ -83,6 +109,7 @@ const TrajectoryViewer = ({
           <div className="messages-list">
             {messagesWithTurns.map((msg, index) => (
               <Message key={index} message={msg} showContentIndicators={showATIFDetails}
+                isExpanded={expandedMessages.has(index)} onToggle={() => toggleMessage(index)}
                 duration={stepDurations?.[msg._atifStepIndex] ?? null} />
             ))}
           </div>

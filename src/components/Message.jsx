@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -8,9 +8,7 @@ import ToolCall from './ToolCall';
 import OutputBlock from './OutputBlock';
 import './Message.css';
 
-const Message = ({ message, showContentIndicators = false, duration = null }) => {
-    const [isExpanded, setIsExpanded] = useState(false);
-
+const Message = ({ message, showContentIndicators = false, duration = null, isExpanded = false, onToggle }) => {
     const Icon = message.role === 'user' ? User : (message.role === 'assistant' ? Bot : Settings);
     const hasText = typeof message.content === 'string' && message.content.trim().length > 0;
     const hasReasoning = typeof message.reasoning_content === 'string' && message.reasoning_content.trim().length > 0;
@@ -22,7 +20,7 @@ const Message = ({ message, showContentIndicators = false, duration = null }) =>
     return (
         <div className={clsx("message-container", message.role)}>
             <button type="button" className="message-header" aria-expanded={isExpanded}
-                onClick={() => setIsExpanded(value => !value)}>
+                onClick={onToggle}>
                 <span className="role-badge">
                     <Icon size="1rem" />
                     <span>{message.role}</span>

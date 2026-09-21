@@ -46,6 +46,57 @@
     width: 100%;
 }
 
+.viewer-actions {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 30;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+    pointer-events: none;
+}
+
+.viewer-expand-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background: var(--bg-secondary);
+    color: var(--accent-color);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    box-shadow: 0 0.125rem 0.5rem var(--shadow-color);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.viewer-expand-toggle:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-color);
+}
+
+.primary-pane .viewer-actions {
+    position: absolute;
+    top: 0.75rem;
+    right: 1.5rem;
+    min-height: 3.25rem;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.app--comparison-open .primary-pane .viewer-actions {
+    position: sticky;
+    right: auto;
+    min-height: 0;
+    margin-bottom: 0.5rem;
+}
+
+.app--with-source.app--comparison-open .primary-pane .viewer-actions {
+    top: 4.25rem;
+}
+
 .viewer-header {
     margin-bottom: 3rem;
     text-align: center;

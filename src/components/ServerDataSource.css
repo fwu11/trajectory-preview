@@ -7,7 +7,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  max-width: min(45rem, calc(100vw - 2rem));
+  min-height: 3.25rem;
+  max-width: min(45rem, calc(100vw - 18rem));
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-color);
   border-radius: 0.65rem;
@@ -62,7 +63,10 @@
 
 @media (max-width: 640px) {
   .server-data-source {
-    width: calc(100vw - 1.5rem);
+    left: 0.75rem;
+    transform: none;
+    width: calc(100vw - 10rem);
+    max-width: none;
   }
 
   .server-data-source__label {
