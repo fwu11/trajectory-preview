@@ -13,6 +13,7 @@ const TrajectorySidebar = ({
     trajectory,
     index,
     name: trajectory.displayName || trajectory.instance_id || 'Trajectory ' + (index + 1),
+    turnCount: trajectory.messages?.filter(message => message.role === 'assistant').length || 0,
   })), [trajectories]);
   const visible = entries.filter(entry => (
     entry.name + ' ' + (entry.trajectory.path || '')
@@ -66,7 +67,7 @@ const TrajectorySidebar = ({
         </div>
         {indexError && <p className="sidebar-error" role="alert">{indexError}</p>}
         <div className="sidebar-list">
-          {visible.map(({ trajectory, index, name }) => (
+          {visible.map(({ trajectory, index, name, turnCount }) => (
             <button key={trajectory.path || index}
               className={clsx('sidebar-item', selectedIndex === index && 'sidebar-item--active')}
               aria-current={selectedIndex === index ? 'true' : undefined}
@@ -81,7 +82,7 @@ const TrajectorySidebar = ({
                     </span>
                     <span className="sidebar-item-path">{trajectory.path}</span>
                   </>
-                ) : (trajectory.messages?.length || 0) + ' messages'}
+                ) : turnCount + ' turns'}
               </div>
             </button>
           ))}
