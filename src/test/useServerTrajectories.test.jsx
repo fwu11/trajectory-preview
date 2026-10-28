@@ -29,11 +29,71 @@ function setup(initialFiles) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('server trajectory loading', () => {
+  it('rechecks a finished Harbor reward for cached content and keeps pinned snapshots independent', async () => {
+    const file = entry('harbor-run');
+    const state = setup([file]);
+    state.bodies.set(file.path, JSON.stringify({ schema_version: 'ATIF-v1.8', steps: [
+      { source: 'agent', message: 'Harbor answer' },
+    ] }));
+    let reward = null;
+    const defaultFetch = state.fetchMock.getMockImplementation();
+    state.fetchMock.mockImplementation((url, options) => url.includes('/reward?')
+      ? Promise.resolve({ ok: true, json: async () => ({ reward }) }) : defaultFetch(url, options));
+    await waitFor(() => expect(state.loaded).toHaveBeenCalledTimes(1));
+    const pinned = state.loaded.mock.lastCall[0][0];
+    expect(pinned._harborReward).toBeNull();
+    reward = 1;
+    await act(() => state.result.current.refresh());
+    expect(state.loaded.mock.lastCall[0][0]._harborReward).toBe(1);
+    expect(state.reads()).toHaveLength(1);
+    expect(pinned._harborReward).toBeNull();
+    reward = 0;
+    await act(() => state.result.current.loadFile(file.path));
+    expect(state.loaded.mock.lastCall[0][0]._harborReward).toBe(0);
+    expect(state.reads()).toHaveLength(1);
+    expect(state.errors).not.toHaveBeenCalled();
+  });
+
+  it('still opens a Harbor trajectory when its result request fails', async () => {
+    const file = entry('harbor-run');
+    const state = setup([file]);
+    state.bodies.set(file.path, JSON.stringify({ schema_version: 'ATIF-v1.8', steps: [] }));
+    const defaultFetch = state.fetchMock.getMockImplementation();
+    state.fetchMock.mockImplementation((url, options) => url.includes('/reward?')
+      ? Promise.reject(new Error('Result unavailable')) : defaultFetch(url, options));
+    await waitFor(() => expect(state.loaded).toHaveBeenCalledTimes(1));
+    expect(state.loaded.mock.lastCall[0][0]._harborReward).toBeNull();
+    expect(state.result.current.fileError).toBe('');
+    expect(state.errors).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late reward from a previously selected run', async () => {
+    const files = [entry('slow-run'), entry('current-run')];
+    const state = setup(files);
+    for (const file of files) {
+      state.bodies.set(file.path, JSON.stringify({ schema_version: 'ATIF-v1.8', session_id: file.displayName, steps: [] }));
+    }
+    let resolveSlow;
+    const slowResult = new Promise(resolve => { resolveSlow = resolve; });
+    const defaultFetch = state.fetchMock.getMockImplementation();
+    state.fetchMock.mockImplementation((url, options) => {
+      if (!url.includes('/reward?')) return defaultFetch(url, options);
+      return url.includes(encodeURIComponent(files[0].path)) ? slowResult
+        : Promise.resolve({ ok: true, json: async () => ({ reward: 0 }) });
+    });
+    await waitFor(() => expect(state.fetchMock.mock.calls.some(([url]) => url.includes('/reward?'))).toBe(true));
+    await act(() => state.result.current.loadFile(files[1].path));
+    await act(async () => { resolveSlow({ ok: true, json: async () => ({ reward: 1 }) }); });
+    expect(state.loaded).toHaveBeenCalledTimes(1);
+    expect(state.loaded.mock.lastCall[0][0]).toMatchObject({ instance_id: 'current-run', _harborReward: 0 });
+  });
+
   it('loads only the selected file and evicts the oldest of more than 20 cached trajectories', async () => {
     const files = Array.from({ length: 21 }, (_, index) => entry('run-' + index));
     const state = setup(files);
     await waitFor(() => expect(state.loaded).toHaveBeenCalledTimes(1));
     expect(state.reads()).toHaveLength(1);
+    expect(state.fetchMock.mock.calls.some(([url]) => url.includes('/reward?'))).toBe(false);
     for (const file of files.slice(1)) {
       await act(() => state.result.current.loadFile(file.path));
     }

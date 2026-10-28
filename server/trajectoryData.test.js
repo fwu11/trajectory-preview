@@ -121,3 +121,58 @@ describe('evaluation trajectory discovery', () => {
     expect(await source.resolveFile('trajectory.json')).toBeNull();
   });
 });
+
+describe('Harbor run rewards', () => {
+  async function writeRun(root, name, result, filename = 'agent/trajectory.json') {
+    const trajectory = path.join(name, filename);
+    await mkdir(path.dirname(path.join(root, trajectory)), { recursive: true });
+    await writeFile(path.join(root, trajectory), '{}');
+    if (result !== undefined) {
+      await writeFile(path.join(root, name, 'result.json'), JSON.stringify(result));
+    }
+    return trajectory;
+  }
+
+  it('reads 1 and 0 from the selected run for original, recovered and run-level trajectories', async () => {
+    const root = await createTemporaryDirectory();
+    const original = await writeRun(root, 'task/pass__a', { verifier_result: { rewards: { reward: 1 } } });
+    const recovered = await writeRun(root, 'task/pass__a', undefined, 'agent/recovered_trajectory.json');
+    const failed = await writeRun(root, 'task/fail__b', { verifier_result: { rewards: { reward: 0 } } }, 'trajectory.json');
+    const source = createTrajectoryDataSource(root, { mode: 'evaluation' });
+    expect(await source.readReward(original)).toEqual({ reward: 1 });
+    expect(await source.readReward(recovered)).toEqual({ reward: 1 });
+    expect(await source.readReward(failed)).toEqual({ reward: 0 });
+    expect(await source.readReward('task/pass__a/result.json')).toBeNull();
+    expect(await createTrajectoryDataSource(root).readReward(original)).toBeNull();
+  });
+
+  it('keeps missing, null, malformed and nonnumeric results unknown without using the job result', async () => {
+    const root = await createTemporaryDirectory();
+    await writeFile(path.join(root, 'result.json'), JSON.stringify({ verifier_result: { rewards: { reward: 1 } } }));
+    const source = createTrajectoryDataSource(root, { mode: 'evaluation' });
+    for (const [name, result] of [
+      ['missing', undefined], ['pending', { verifier_result: null }],
+      ['null', { verifier_result: { rewards: { reward: null } } }],
+      ['string', { verifier_result: { rewards: { reward: '0' } } }],
+      ['other-metric', { verifier_result: { rewards: { score: 1 } } }],
+    ]) {
+      const file = await writeRun(root, name, result);
+      expect(await source.readReward(file)).toEqual({ reward: null });
+    }
+    const file = await writeRun(root, 'partial');
+    await writeFile(path.join(root, 'partial/result.json'), '{"verifier_result":');
+    expect(await source.readReward(file)).toEqual({ reward: null });
+  });
+
+  it('does not follow a result symlink outside the allowed evaluation directory', async () => {
+    const root = await createTemporaryDirectory();
+    const outside = await createTemporaryDirectory();
+    const file = await writeRun(root, 'task/run');
+    const outsideResult = path.join(outside, 'result.json');
+    await writeFile(outsideResult, JSON.stringify({ verifier_result: { rewards: { reward: 1 } } }));
+    await symlink(outsideResult, path.join(root, 'task/run/result.json'));
+    const source = createTrajectoryDataSource(root, { mode: 'evaluation' });
+    expect(await source.readReward(file)).toEqual({ reward: null });
+    expect(await source.readReward('../trajectory.json')).toBeNull();
+  });
+});

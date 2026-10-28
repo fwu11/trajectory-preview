@@ -94,6 +94,7 @@ describe('server-only browsing', () => {
     const comparison = container.querySelector('.comparison-panel');
     expect(await within(primary).findByText('Evaluation answer')).toBeInTheDocument();
     expect(within(primary).getByRole('region', { name: 'ATIF 轨迹信息' })).toBeInTheDocument();
+    expect(within(primary).queryByLabelText('Harbor reward')).not.toBeInTheDocument();
     expect(within(comparison).getByText('First SFT answer')).toBeInTheDocument();
     expect(within(comparison).queryByRole('region', { name: 'ATIF 轨迹信息' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Use primary trajectory for comparison' }));

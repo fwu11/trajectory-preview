@@ -107,6 +107,19 @@ const TrajectoryViewer = ({
               )}
               {' · '}
               <span className="turn-count">{assistantTurnCount} turns</span>
+              {showATIFDetails && data._harborReward !== undefined && (
+                <>
+                  {' · '}
+                  <span
+                    className={'harbor-reward harbor-reward--' + (data._harborReward === 1 ? 'pass'
+                      : data._harborReward === 0 ? 'fail' : 'neutral')}
+                    aria-label="Harbor reward"
+                    title={data._harborReward === null ? '当前 run 的 result.json 尚无可用的 reward'
+                      : '来自当前 run 的 result.json'}>
+                    reward={data._harborReward ?? '未知'}
+                  </span>
+                </>
+              )}
             </div>
             {showATIFDetails && <ATIFMetadata data={data} />}
           </div>

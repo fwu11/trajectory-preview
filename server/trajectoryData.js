@@ -1,5 +1,5 @@
 import { createReadStream, realpathSync, statSync } from 'node:fs';
-import { readdir, realpath, stat } from 'node:fs/promises';
+import { readFile, readdir, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 export const TRAJECTORY_DATA_API = '/api/trajectory-data';
@@ -8,9 +8,13 @@ const SUPPORTED_EXTENSIONS = new Set(['.json', '.jsonl']);
 const EVALUATION_FILENAMES = new Set(['trajectory.json', 'recovered_trajectory.json']);
 const naturalOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
-function evaluationMetadata(rootPath, absolutePath) {
+function evaluationRunPath(absolutePath) {
   const parent = path.dirname(absolutePath);
-  const runPath = path.basename(parent) === 'agent' ? path.dirname(parent) : parent;
+  return path.basename(parent) === 'agent' ? path.dirname(parent) : parent;
+}
+
+function evaluationMetadata(rootPath, absolutePath) {
+  const runPath = evaluationRunPath(absolutePath);
   return {
     displayName: path.basename(runPath),
     runPath: toClientPath(path.relative(rootPath, runPath)),
@@ -87,6 +91,9 @@ export function createTrajectoryDataSource(configuredPath, { mode = 'files' } = 
         return [];
       },
       async resolveFile() {
+        return null;
+      },
+      async readReward() {
         return null;
       },
     };
@@ -177,6 +184,26 @@ export function createTrajectoryDataSource(configuredPath, { mode = 'files' } = 
       if (!fileStats.isFile()) return null;
       return { absolutePath: resolvedPath, stats: fileStats };
     },
+
+    async readReward(clientPath) {
+      if (mode !== 'evaluation') return null;
+      const trajectory = await this.resolveFile(clientPath);
+      if (!trajectory) return null;
+
+      // Read only this run's result, never a parent job's aggregate result.
+      const resultPath = path.join(evaluationRunPath(trajectory.absolutePath), 'result.json');
+      if (!isWithin(rootPath, resultPath)) return { reward: null };
+      try {
+        const resolvedPath = await realpath(resultPath);
+        if (!isWithin(rootPath, resolvedPath)) return { reward: null };
+        const result = JSON.parse(await readFile(resolvedPath, 'utf8'));
+        const reward = result?.verifier_result?.rewards?.reward;
+        return { reward: typeof reward === 'number' && Number.isFinite(reward) ? reward : null };
+      } catch {
+        // A run may still be running, or its result may be incomplete/unreadable.
+        return { reward: null };
+      }
+    },
   };
 }
 
@@ -251,6 +278,17 @@ export function createTrajectoryDataMiddleware(source, logger = console) {
           }
         });
         stream.pipe(response);
+        return;
+      }
+
+      if (requestUrl.pathname === `${TRAJECTORY_DATA_API}/reward`) {
+        const result = source.enabled
+          ? await source.readReward(requestUrl.searchParams.get('path')) : null;
+        if (!result) {
+          sendJson(request, response, 404, { error: 'Evaluation trajectory not found.' });
+          return;
+        }
+        sendJson(request, response, 200, result);
         return;
       }
 

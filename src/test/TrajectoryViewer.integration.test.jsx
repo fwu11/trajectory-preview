@@ -86,7 +86,7 @@ describe('TrajectoryViewer Integration', () => {
     const metaDiv = container.querySelector('.meta');
     const text = metaDiv.textContent;
 
-    // Check format: "Instance ID: xxx · N turns · N tools"
-    expect(text).toMatch(/test-123.*·.*1 turns.*·.*1 tool/);
+    // Check the existing format: "Instance ID: xxx · N tools · N turns"
+    expect(text).toMatch(/test-123.*·.*1 tool.*·.*1 turns/);
   });
 });

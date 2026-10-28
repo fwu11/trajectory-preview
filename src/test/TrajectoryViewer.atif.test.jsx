@@ -28,6 +28,19 @@ const rawTrajectory = () => ({
 const parse = data => parseTrajectoryContent(JSON.stringify(data))[0];
 
 describe('ATIF viewer details', () => {
+  it('displays the run reward, keeps missing results unknown and hides it on SFT', () => {
+    const { rerender } = render(<TrajectoryViewer data={{ ...parse(rawTrajectory()), _harborReward: 1 }} />);
+    expect(screen.getByLabelText('Harbor reward')).toHaveTextContent('reward=1');
+    expect(screen.getByLabelText('Harbor reward')).toHaveClass('harbor-reward--pass');
+    rerender(<TrajectoryViewer data={{ ...parse(rawTrajectory()), _harborReward: 0 }} />);
+    expect(screen.getByLabelText('Harbor reward')).toHaveTextContent('reward=0');
+    expect(screen.getByLabelText('Harbor reward')).toHaveClass('harbor-reward--fail');
+    rerender(<TrajectoryViewer data={{ ...parse(rawTrajectory()), _harborReward: null }} />);
+    expect(screen.getByLabelText('Harbor reward')).toHaveTextContent('reward=未知');
+    rerender(<TrajectoryViewer data={{ _harborReward: 1, messages: [{ role: 'assistant', content: 'SFT answer' }] }} />);
+    expect(screen.queryByLabelText('Harbor reward')).not.toBeInTheDocument();
+  });
+
   it('shows agent, model, recorded time, duration and three token totals below the existing summary', () => {
     const { container } = render(<TrajectoryViewer data={parse(rawTrajectory())} />);
     const header = container.querySelector('.viewer-header');

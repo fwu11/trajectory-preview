@@ -2,6 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import './ToolsInfo.css';
 
 function ToolsInfo({ tools }) {
+  if (!Array.isArray(tools) || tools.length === 0) return null;
+
+  return <ToolsInfoContent tools={tools} />;
+}
+
+function ToolsInfoContent({ tools }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [hoveredTool, setHoveredTool] = useState(null);
@@ -12,11 +18,6 @@ function ToolsInfo({ tools }) {
   const popupRef = useRef(null);
   const tooltipRef = useRef(null);
   const toolItemRefs = useRef([]);
-
-  // Handle edge cases: undefined, null, empty array
-  if (!tools || !Array.isArray(tools) || tools.length === 0) {
-    return null;
-  }
 
   const toolCount = tools.length;
   const isOpen = isHovered || isLocked;
@@ -42,9 +43,9 @@ function ToolsInfo({ tools }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isLocked, lockedTool]);
 
-  // Determine if popup should appear below instead of above
-  useEffect(() => {
-    if (!isOpen || !containerRef.current) return;
+  // Measure the existing trigger when an interaction opens the popup.
+  const updatePopupPosition = () => {
+    if (!containerRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
     const spaceAbove = rect.top;
@@ -52,7 +53,7 @@ function ToolsInfo({ tools }) {
 
     // If less than 300px above and more space below, position below
     setPositionBelow(spaceAbove < 300 && spaceBelow > spaceAbove);
-  }, [isOpen]);
+  };
 
   // Calculate tooltip position when hovering over a tool
   useEffect(() => {
@@ -70,6 +71,7 @@ function ToolsInfo({ tools }) {
 
   const handleClick = (e) => {
     e.stopPropagation();
+    if (!isOpen) updatePopupPosition();
     setIsLocked(!isLocked);
     if (isLocked) {
       setLockedTool(null);
@@ -77,6 +79,7 @@ function ToolsInfo({ tools }) {
   };
 
   const handleMouseEnter = () => {
+    if (!isOpen) updatePopupPosition();
     setIsHovered(true);
   };
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { parseTrajectoryContent } from '../helpers';
+import { isATIF, parseTrajectoryContent } from '../helpers';
 
 const EMPTY_SOURCE = { enabled: false, mode: 'files', label: '', files: [] };
 const version = (file) => String(file.size) + ':' + file.modifiedAt;
@@ -51,6 +51,24 @@ export default function useServerTrajectories(onLoaded, onError) {
       cache.current.delete(filePath);
       cache.current.set(filePath, { version: version(file), trajectories });
       while (cache.current.size > CACHE_LIMIT) cache.current.delete(cache.current.keys().next().value);
+
+      if (mode === 'evaluation' && trajectories.some(isATIF)) {
+        let reward = null;
+        try {
+          // Recheck even for cached trajectories: verification can finish later.
+          const response = await fetch('/api/trajectory-data/reward?path=' + encodeURIComponent(filePath), {
+            signal: controller.signal,
+          });
+          if (response.ok) {
+            const result = await response.json();
+            if (typeof result.reward === 'number' && Number.isFinite(result.reward)) reward = result.reward;
+          }
+        } catch {
+          // Missing results must not prevent reading the trajectory or imply failure.
+        }
+        if (controller.signal.aborted) return;
+        trajectories = trajectories.map(data => isATIF(data) ? { ...data, _harborReward: reward } : data);
+      }
       onLoaded(trajectories, file, mode);
     } catch (error) {
       if (!controller.signal.aborted) {

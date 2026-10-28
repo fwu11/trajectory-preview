@@ -89,6 +89,13 @@ npm run dev -- \
 
 只递归收集 `trajectory.json` 和 `recovered_trajectory.json`。侧栏展示 run 名称及“原始 / 恢复”标记，没有这两种文件的 run 不显示；点击条目时才读取该文件全文。
 
+Harbor 轨迹页顶部同时显示所属 run 的 `result.json` 中的
+`verifier_result.rewards.reward`：`reward=1` 为绿色，`reward=0` 为红色。
+结果缺失、不可读或尚未记录 reward 时显示 `reward=未知`，不将其视为 0。
+原始 / 恢复轨迹均使用同一 run 的结果；重新选择轨迹或刷新列表会重读结果，
+右侧固定的对比轨迹保留固定时的 reward。此功能仅用于 `--eval-dir` 下的
+Harbor/ATIF 轨迹，普通 JSONL/SFT 不显示 reward。
+
 ### 5. 使用环境变量指定数据源
 
 下面两种方式任选一种，效果与对应的命令行参数相同；`dev` 和 `preview` 都支持。

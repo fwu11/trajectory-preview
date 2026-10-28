@@ -17,6 +17,9 @@ function mockSource(entries = files) {
     }
     const path = new URL(url, 'http://localhost').searchParams.get('path');
     const index = entries.findIndex(file => file.path === path);
+    if (url.includes('/reward?')) {
+      return { ok: true, status: 200, json: async () => ({ reward: index === 2 ? 0 : 1 }) };
+    }
     return { ok: true, status: 200, text: async () => JSON.stringify(atif(index)) };
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -31,10 +34,11 @@ describe('evaluation browsing', () => {
     expect(await screen.findByText('Content 0')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'run__a' })).toBeInTheDocument();
     expect(screen.getByText('session-0')).toBeInTheDocument();
+    expect(screen.getByLabelText('Harbor reward')).toHaveTextContent('reward=1');
     const sidebar = screen.getByRole('complementary', { name: '测评轨迹列表' });
     expect(within(sidebar).getAllByText('run__a')).toHaveLength(2);
     expect(within(sidebar).getByText('恢复')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
 
     fireEvent.click(within(sidebar).getByTitle(files[1].path));
     expect(await screen.findByText('Content 1')).toBeInTheDocument();
@@ -43,6 +47,7 @@ describe('evaluation browsing', () => {
     expect(within(sidebar).queryByTitle(files[0].path)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '下一条轨迹' }));
     expect(await screen.findByText('Content 2')).toBeInTheDocument();
+    expect(screen.getByLabelText('Harbor reward')).toHaveTextContent('reward=0');
     expect(screen.getByRole('button', { name: '下一条轨迹' })).toBeDisabled();
   });
 
@@ -75,7 +80,7 @@ describe('evaluation browsing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open comparison panel' }));
     const comparison = container.querySelector('.comparison-panel');
     expect(within(comparison).getByText('Content 0')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(container.querySelector('input[type=file]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Replace primary trajectory' })).not.toBeInTheDocument();
 
@@ -84,7 +89,7 @@ describe('evaluation browsing', () => {
     expect(within(comparison).getByText('Content 0')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Use primary trajectory for comparison' }));
     expect(within(comparison).getByText('Content 1')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close comparison panel' }));
     await waitFor(() => expect(container.querySelector('.comparison-panel')).toBeNull());

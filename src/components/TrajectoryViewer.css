@@ -130,6 +130,29 @@
     font-size: 0.9rem;
 }
 
+.harbor-reward {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 0.35rem;
+    font-weight: 600;
+}
+
+.harbor-reward--pass {
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.08);
+}
+
+.harbor-reward--fail {
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.08);
+}
+
+.harbor-reward--neutral {
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+}
+
 .id-tag {
     color: var(--accent-color);
     background: rgba(99, 102, 241, 0.1);
