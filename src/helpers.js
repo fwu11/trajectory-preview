@@ -171,12 +171,15 @@ export function isJSONL(content) {
     return lines.every(line => line.trim().startsWith('{'));
 }
 
+export const SFT_JSONL_SOURCE = Symbol('SFT JSONL source');
+
 /**
  * Parse either a single trajectory JSON object or a JSONL collection.
  * @param {string} content - File content
+ * @param {string} fileName - Source file name or path
  * @returns {Array} Parsed trajectory objects
  */
-export function parseTrajectoryContent(content) {
+export function parseTrajectoryContent(content, fileName = '') {
     if (!content.trim()) return [];
     let trajectories;
     try {
@@ -185,9 +188,12 @@ export function parseTrajectoryContent(content) {
         if (!isJSONL(content)) throw error;
         trajectories = parseJSONL(content);
     }
+    const fromJSONL = /\.jsonl$/i.test(fileName);
     return trajectories.map((trajectory, index) => {
         if (isATIF(trajectory)) return normalizeATIF(trajectory);
-        if (trajectory && Array.isArray(trajectory.messages)) return trajectory;
+        if (trajectory && Array.isArray(trajectory.messages)) {
+            return fromJSONL ? { ...trajectory, [SFT_JSONL_SOURCE]: true } : trajectory;
+        }
         throw new Error('Trajectory ' + (index + 1) + ' must contain messages or ATIF steps.');
     });
 }

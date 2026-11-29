@@ -8,11 +8,13 @@ import ToolCall from './ToolCall';
 import OutputBlock from './OutputBlock';
 import './Message.css';
 
-const Message = ({ message, showContentIndicators = false, duration = null, isExpanded = false, onToggle, dimmed = false }) => {
+const Message = ({ message, showContentIndicators = false, showLossMask = false, duration = null, isExpanded = false, onToggle, dimmed = false }) => {
     const Icon = message.role === 'user' ? User : (message.role === 'assistant' ? Bot : Settings);
     const hasText = typeof message.content === 'string' && message.content.trim().length > 0;
     const hasReasoning = typeof message.reasoning_content === 'string' && message.reasoning_content.trim().length > 0;
     const toolCount = message.tool_calls?.length || 0;
+    const hasLossMask = showLossMask && message.role === 'assistant'
+        && (message.loss_mask === 0 || message.loss_mask === 1);
     const previewSource = hasText ? message.content : hasReasoning ? message.reasoning_content : '';
     const compactPreview = previewSource.replace(/\s+/g, ' ').trim();
     const preview = compactPreview.length > 240 ? compactPreview.slice(0, 240).trimEnd() + '…' : compactPreview;
@@ -25,7 +27,14 @@ const Message = ({ message, showContentIndicators = false, duration = null, isEx
                     <Icon size="1rem" />
                     <span>{message.role}</span>
                     {message.turnIndex !== null && message.turnIndex !== undefined && (
-                        <span className="message-index">Turn {message.turnIndex}</span>
+                        <span className="message-turn">
+                            <span className="message-index">Turn {message.turnIndex}</span>
+                            {hasLossMask && (
+                                <span className="message-loss-mask" data-loss-mask={message.loss_mask}>
+                                    loss mask={message.loss_mask}
+                                </span>
+                            )}
+                        </span>
                     )}
                 </span>
                 {!isExpanded && preview && <span className="message-preview">{preview}</span>}

@@ -135,7 +135,7 @@ function App() {
   const parseContentToTarget = useCallback(
     (content, fileName, target) => {
       try {
-        const trajectories = parseTrajectoryContent(content);
+        const trajectories = parseTrajectoryContent(content, fileName);
         if (trajectories.length === 0) {
           addNotification(`"${fileName}" contains no valid trajectories.`);
           return false;

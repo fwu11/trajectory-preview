@@ -126,16 +126,40 @@
     .message-preview { grid-column: 1 / -1; grid-row: 2; }
 }
 
+.message-turn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.25rem;
+}
+
 @container (max-width: 24rem) {
     .role-badge { flex-wrap: wrap; row-gap: 0.1rem; }
-    .message-index { flex-basis: 100%; margin-left: 0; }
+    .message-turn { flex-basis: 100%; margin-left: 0; }
 }
 
 .message-index {
     font-size: 0.75rem;
     font-weight: 500;
     opacity: 0.6;
-    margin-left: 0.25rem;
+}
+
+.message-loss-mask {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.35rem;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.message-loss-mask[data-loss-mask="1"] {
+    border-color: var(--accent-color);
+    color: var(--accent-hover);
 }
 
 .message-container.user .role-badge {

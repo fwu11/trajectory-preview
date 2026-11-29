@@ -44,7 +44,7 @@ export default function useServerTrajectories(onLoaded, onError) {
         if (!response.ok) throw new Error('Server returned ' + response.status + '.');
         const content = await response.text();
         if (controller.signal.aborted) return;
-        trajectories = parseTrajectoryContent(content);
+        trajectories = parseTrajectoryContent(content, filePath);
         if (trajectories.length === 0) throw new Error('This file contains no trajectories.');
       }
       if (controller.signal.aborted) return;

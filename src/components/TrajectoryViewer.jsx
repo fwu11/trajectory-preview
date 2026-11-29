@@ -5,7 +5,7 @@ import Message from './Message';
 import PatchViewer from './PatchViewer';
 import ToolsInfo from './ToolsInfo';
 import ATIFMetadata from './ATIFMetadata';
-import { getTrajectoryToolNames, isATIF, messageUsesTool, processMessages } from '../helpers';
+import { getTrajectoryToolNames, isATIF, messageUsesTool, processMessages, SFT_JSONL_SOURCE } from '../helpers';
 import { getATIFStepDurations } from '../atifMetadata';
 import './TrajectoryViewer.css';
 
@@ -147,6 +147,7 @@ const TrajectoryViewer = ({
           <div className="messages-list">
             {messagesWithTurns.map((msg, index) => (
               <Message key={index} message={msg} showContentIndicators={showATIFDetails}
+                showLossMask={data[SFT_JSONL_SOURCE]}
                 isExpanded={expandedMessages.has(index)} onToggle={() => toggleMessage(index)}
                 dimmed={selectedTool !== null && !messageUsesTool(msg, selectedTool)}
                 duration={stepDurations?.[msg._atifStepIndex] ?? null} />
